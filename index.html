@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c12">
+<title>도트 픽셀 아트 스튜디오 · PIXEL ART STUDIO</title>
+<meta name="description" content="도트 캐릭터·아이콘·스프라이트를 그리고 PNG·스프라이트시트로 바로 내보내는 픽셀 아트 스튜디오">
+<style>
+:root{
+  --bg:#080a10; --panel:#111621; --panel2:#171e2b; --panel3:#1e2736;
+  --line:#26303f; --line2:#33415a;
+  --ink:#e9f2ff; --dim:#8fa2ba; --dim2:#61718a;
+  --accent:#46e0ff; --accent2:#ff5f8f; --ok:#4bd97b; --warn:#ffcc4d;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:
+    radial-gradient(900px 500px at 15% -10%, #16243a 0%, transparent 60%),
+    radial-gradient(800px 500px at 90% 110%, #2a1230 0%, transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ---------- app shell ---------- */
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+
+.topbar{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(17,22,33,.96),rgba(12,16,24,.96));
+  position:relative;z-index:30;
+}
+.brand{
+  display:flex;align-items:baseline;gap:8px;font-weight:800;letter-spacing:.12em;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;white-space:nowrap;
+  text-shadow:0 2px 0 rgba(70,224,255,.25);
+}
+.brand b{color:var(--accent2);font-weight:800}
+.brand .tag{
+  font-size:9px;letter-spacing:.08em;color:var(--dim2);border:1px solid var(--line2);
+  border-radius:4px;padding:1px 5px;font-weight:600;
+}
+.sizes{display:flex;gap:4px;margin-left:6px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px}
+.size-btn{
+  border:0;background:transparent;color:var(--dim);font-size:11px;font-weight:700;
+  padding:5px 9px;border-radius:6px;letter-spacing:.02em;font-variant-numeric:tabular-nums;
+}
+.size-btn[aria-pressed="true"]{background:var(--panel3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.save-status{font-size:10.5px;color:var(--dim2);white-space:nowrap}
+.save-status.on{color:var(--ok)}
+
+.btn{
+  border:1px solid var(--line2);background:var(--panel2);color:var(--ink);
+  border-radius:9px;padding:7px 11px;font-size:12px;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;justify-content:center;
+  transition:background .13s,border-color .13s,transform .08s;
+}
+.btn:hover{background:var(--panel3);border-color:#3f5170}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#1b4d63,#123444);border-color:#2e8ba8;color:#dffaff}
+.btn.pink{background:linear-gradient(180deg,#5a1e35,#3a1322);border-color:#8f3055;color:#ffd9e6}
+.btn.ghost{background:transparent}
+.btn[aria-pressed="true"]{border-color:var(--accent);background:#0f3340;color:#c8f6ff;box-shadow:0 0 0 1px rgba(70,224,255,.25) inset}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.wide{width:100%}
+
+/* ---------- stage ---------- */
+.stage{display:grid;grid-template-columns:238px minmax(0,1fr) 282px;min-height:0;overflow:hidden}
+
+.side{
+  display:flex;flex-direction:column;gap:10px;padding:12px;min-height:0;
+  overflow-y:auto;overflow-x:hidden;background:rgba(13,17,26,.72);
+  scrollbar-width:thin;
+}
+.side.left{border-right:1px solid var(--line)}
+.side.right{border-left:1px solid var(--line)}
+.side::-webkit-scrollbar{width:8px;height:8px}
+.side::-webkit-scrollbar-thumb{background:#2b3648;border-radius:8px}
+
+.group{display:flex;flex-wrap:wrap;gap:6px}
+.group::before{
+  content:attr(data-label);display:block;width:100%;
+  font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--dim2);
+  text-transform:uppercase;margin-bottom:2px;
+}
+.ico{font-size:14px;line-height:1}
+.lbl{font-size:11.5px}
+
+.tools{display:flex;flex-wrap:wrap;gap:5px;width:100%}
+.tool{
+  flex:1 1 calc(50% - 5px);min-width:0;
+  border:1px solid var(--line);background:var(--panel);color:var(--dim);
+  border-radius:8px;padding:7px 6px;font-size:11.5px;font-weight:600;
+  display:flex;align-items:center;gap:6px;justify-content:flex-start;
+}
+.tool:hover{background:var(--panel2);color:var(--ink)}
+.tool[aria-pressed="true"]{
+  background:linear-gradient(180deg,#123c4c,#0d2a36);color:#d8f8ff;
+  border-color:#2b8ba6;box-shadow:0 0 0 1px rgba(70,224,255,.18) inset;
+}
+
+.row{display:flex;align-items:center;gap:6px;width:100%}
+.row.wrap{flex-wrap:wrap}
+
+/* color */
+.current-color{display:flex;align-items:center;gap:8px;width:100%}
+.swatch-lg{
+  width:38px;height:38px;border-radius:9px;border:2px solid #ffffff22;
+  box-shadow:inset 0 0 0 1px #0006, 0 3px 10px #0008;flex:none;
+  background-image:linear-gradient(45deg,#2a3242 25%,transparent 25%),linear-gradient(-45deg,#2a3242 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2a3242 75%),linear-gradient(-45deg,transparent 75%,#2a3242 75%);
+  background-size:10px 10px;background-position:0 0,0 5px,5px -5px,-5px 0;
+}
+.hex{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--dim);letter-spacing:.04em}
+.recent{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+.recent button{
+  width:22px;height:22px;border-radius:5px;border:1px solid #ffffff1f;padding:0;
+  box-shadow:inset 0 0 0 1px #0006;
+}
+.recent button:hover{outline:1px solid var(--accent);outline-offset:1px}
+
+.color-picker-wrap{display:flex;align-items:center;gap:6px;width:100%}
+input[type=color]{
+  -webkit-appearance:none;appearance:none;width:38px;height:30px;border:1px solid var(--line2);
+  border-radius:8px;background:var(--panel2);padding:2px;
+}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+
+.presets{display:flex;gap:5px;width:100%;flex-wrap:wrap}
+.preset{
+  flex:1 1 46%;border:1px solid var(--line);background:var(--panel);border-radius:7px;
+  padding:5px 6px;font-size:10.5px;font-weight:700;color:var(--dim);text-align:left;
+}
+.preset[aria-pressed="true"]{border-color:var(--accent);color:#d6faff;background:#102a36}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:100%}
+.swatches button{
+  aspect-ratio:1/1;border-radius:4px;border:1px solid #ffffff14;padding:0;position:relative;
+}
+.swatches button:hover{outline:1.5px solid var(--accent);outline-offset:1px;z-index:2}
+.swatches button.sel{outline:2px solid #fff;outline-offset:1px;z-index:3}
+
+/* canvas */
+.canvas-area{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.canvas-scroll{
+  flex:1;min-height:0;overflow:auto;display:flex;padding:14px;
+  scrollbar-width:thin;
+}
+.canvas-scroll::-webkit-scrollbar{width:9px;height:9px}
+.canvas-scroll::-webkit-scrollbar-thumb{background:#2b3648;border-radius:8px}
+.canvas-stack{
+  position:relative;margin:auto;line-height:0;border-radius:2px;
+  background-color:#141a26;
+  background-image:
+    linear-gradient(45deg,#1a2230 25%,transparent 25%),
+    linear-gradient(-45deg,#1a2230 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#1a2230 75%),
+    linear-gradient(-45deg,transparent 75%,#1a2230 75%);
+  background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;
+  box-shadow:0 0 0 1px #ffffff14,0 18px 50px rgba(0,0,0,.6), 0 0 60px rgba(70,224,255,.05);
+  touch-action:none;
+}
+.canvas-stack canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#canvas{touch-action:none}
+#overlay{position:absolute;inset:0;touch-action:none}
+
+.hud{
+  position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:6px;
+  background:rgba(10,14,21,.86);border:1px solid var(--line);border-radius:10px;
+  padding:5px 6px;backdrop-filter:blur(6px);z-index:5;
+}
+.hud .btn{padding:4px 8px;font-size:12px;border-radius:7px}
+.hud .zoom-label{font-size:11px;color:var(--dim);min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+.hud-info{
+  position:absolute;left:12px;bottom:12px;font-size:11px;color:var(--dim2);
+  background:rgba(10,14,21,.8);border:1px solid var(--line);border-radius:8px;padding:4px 8px;
+  z-index:5;font-variant-numeric:tabular-nums;
+}
+
+/* frames */
+.frames{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.frame-item{
+  position:relative;border:1px solid var(--line);background:#0d121b;border-radius:7px;
+  padding:3px;display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;
+}
+.frame-item canvas{image-rendering:pixelated;border-radius:3px;background:#0a0e15;display:block}
+.frame-item span{font-size:9.5px;color:var(--dim2);font-variant-numeric:tabular-nums}
+.frame-item[aria-current="true"]{border-color:var(--accent2);box-shadow:0 0 0 1px rgba(255,95,143,.5),0 0 12px rgba(255,95,143,.25)}
+.frame-item[aria-current="true"] span{color:#ffc9d9}
+
+/* animation */
+.anim-row{display:flex;align-items:center;gap:8px;width:100%}
+#preview{
+  width:72px;height:72px;image-rendering:pixelated;border-radius:7px;
+  border:1px solid var(--line);background:#0a0e15;flex:none;
+}
+.slider-wrap{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;
+}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:#2b3648}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);
+  margin-top:-6px;box-shadow:0 0 0 3px rgba(70,224,255,.2);
+}
+input[type=range]::-moz-range-track{height:4px;border-radius:3px;background:#2b3648}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--accent)}
+.fps-val{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* export */
+.field{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.field label{font-size:11.5px;color:var(--dim)}
+select{
+  background:var(--panel2);border:1px solid var(--line2);border-radius:7px;
+  padding:6px 8px;font-size:11.5px;color:var(--ink);min-width:0;
+}
+.hint{font-size:10.5px;color:var(--dim2);line-height:1.45;margin:0;width:100%}
+.divider{height:1px;background:var(--line);width:100%;margin:2px 0}
+
+/* sheets (mobile) */
+.sheet-head{display:none}
+.backdrop{
+  position:fixed;inset:0;background:rgba(2,4,8,.62);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:55;
+}
+.backdrop.on{opacity:1;pointer-events:auto}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+  background:rgba(16,22,33,.96);border:1px solid var(--line2);color:var(--ink);
+  padding:9px 14px;border-radius:10px;font-size:12px;font-weight:600;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:80;
+  max-width:min(92vw,420px);text-align:center;
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- mobile ---------- */
+.only-mobile{display:none}
+
+@media (max-width:1000px){
+  .stage{
+    grid-template-columns:1fr;
+    grid-template-rows:minmax(0,1fr) auto auto;
+  }
+  .canvas-area{grid-row:1}
+  .side.left{grid-row:2}
+  .side.right{grid-row:3}
+
+  .side{
+    flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;
+    padding:6px 8px;overflow-x:auto;overflow-y:hidden;border:0;
+    background:rgba(11,15,23,.9);
+  }
+  .side.left{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .side.right{border-top:1px solid var(--line);padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  .side::-webkit-scrollbar{height:0}
+
+  .group{flex-wrap:nowrap;flex:0 0 auto;gap:5px;align-items:center}
+  .group::before{display:none}
+  .group + .group{border-left:1px solid var(--line);padding-left:8px}
+  .lbl{display:none}
+  .tool{flex:0 0 auto;padding:8px 9px}
+  .ico{font-size:15px}
+
+  .topbar{padding:6px 10px;gap:6px}
+  .brand{font-size:12px;letter-spacing:.08em}
+  .brand .tag{display:none}
+  .only-mobile{display:inline-flex}
+  .save-status{display:none}
+  .size-btn{padding:5px 7px;font-size:10.5px}
+  .btn{padding:6px 9px;font-size:11.5px}
+
+  /* palette + export become bottom sheets */
+  .color-group .recent, .color-group .divider{display:none}
+  .color-group .swatch-lg{width:26px;height:26px;border-radius:7px}
+  .color-group .hex{display:none}
+
+  .sheetable{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:var(--panel);border-top:1px solid var(--line2);
+    border-radius:16px 16px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.6);
+    max-height:78dvh;overflow-y:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom));
+    transform:translateY(112%);transition:transform .24s cubic-bezier(.22,.9,.28,1);
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .sheetable.open{transform:none}
+  .sheetable .sheet-head{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--dim);
+    text-transform:uppercase;
+  }
+  .sheetable .sheet-head .btn{padding:5px 10px;font-size:11px}
+  .sheetable .group::before{display:block}
+  .sheetable .tools .tool{flex:1 1 auto}
+
+  .color-group{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:var(--panel);border-top:1px solid var(--line2);
+    border-radius:16px 16px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.6);
+    max-height:78dvh;overflow-y:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom));
+    transform:translateY(112%);transition:transform .24s cubic-bezier(.22,.9,.28,1);
+    display:flex;flex-direction:column;gap:10px;flex-wrap:nowrap;
+  }
+  .color-group.open{transform:none}
+
+  .frames{flex-wrap:nowrap;overflow-x:auto;width:auto;max-width:calc(100vw - 150px)}
+  .frame-item{width:46px}
+  .anim-row{width:auto;flex:0 0 auto}
+  #preview{width:46px;height:46px}
+  .slider-wrap{width:96px;flex:0 0 auto}
+  .canvas-scroll{padding:8px}
+  .hud{right:8px;bottom:8px}
+  .hud-info{left:8px;bottom:8px;font-size:10px}
+}
+@media (max-width:420px){
+  .brand{font-size:11px}
+  .brand .tag{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">PIXEL<b>·</b>ART<span class="tag" id="buildTag">v1.0 · 2026-12-15a</span></div>
+    <div class="sizes" role="group" aria-label="캔버스 크기">
+      <button class="size-btn" data-size="16" aria-pressed="true" title="16×16">16²</button>
+      <button class="size-btn" data-size="32" aria-pressed="false" title="32×32">32²</button>
+      <button class="size-btn" data-size="64" aria-pressed="false" title="64×64">64²</button>
+    </div>
+    <div class="top-right">
+      <span class="save-status" id="saveStatus">자동 저장 켜짐</span>
+      <button class="btn ghost" id="clearAll" title="모든 프레임을 지우고 새로 시작">새로 만들기</button>
+      <button class="btn primary only-mobile" id="openExport">내보내기</button>
+    </div>
+  </header>
+
+  <div class="stage">
+
+    <!-- ===== 왼쪽: 도구 · 색 ===== -->
+    <aside class="side left" id="sideLeft">
+
+      <div class="group" data-label="도구">
+        <div class="tools" id="tools" role="group" aria-label="그리기 도구">
+          <button class="tool" data-tool="pencil" aria-pressed="true" aria-label="연필"><span class="ico">✏️</span><span class="lbl">연필</span></button>
+          <button class="tool" data-tool="eraser" aria-pressed="false" aria-label="지우개"><span class="ico">🧽</span><span class="lbl">지우개</span></button>
+          <button class="tool" data-tool="fill" aria-pressed="false" aria-label="채우기"><span class="ico">🪣</span><span class="lbl">채우기</span></button>
+          <button class="tool" data-tool="eyedropper" aria-pressed="false" aria-label="스포이드"><span class="ico">💧</span><span class="lbl">스포이드</span></button>
+          <button class="tool" data-tool="line" aria-pressed="false" aria-label="직선"><span class="ico">📏</span><span class="lbl">직선</span></button>
+          <button class="tool" data-tool="rect" aria-pressed="false" aria-label="사각형"><span class="ico">▭</span><span class="lbl">사각형</span></button>
+          <button class="tool" data-tool="pan" aria-pressed="false" aria-label="이동"><span class="ico">✋</span><span class="lbl">이동</span></button>
+        </div>
+      </div>
+
+      <div class="group" data-label="편집">
+        <button class="btn" id="undo" aria-label="실행 취소" title="실행 취소 (Ctrl+Z)"><span class="ico">↶</span><span class="lbl">취소</span></button>
+        <button class="btn" id="redo" aria-label="다시 실행" title="다시 실행 (Ctrl+Shift+Z)"><span class="ico">↷</span><span class="lbl">다시</span></button>
+        <button class="btn" id="gridToggle" aria-pressed="true" aria-label="격자선" title="격자선 토글 (G)"><span class="ico">▦</span><span class="lbl">격자</span></button>
+        <button class="btn" id="clearFrame" aria-label="이 프레임 지우기" title="이 프레임 비우기"><span class="ico">🧹</span><span class="lbl">비우기</span></button>
+      </div>
+
+      <div class="group" data-label="대칭 그리기">
+        <button class="btn" id="symX" aria-pressed="false" aria-label="좌우 대칭" title="좌우 대칭 (X)"><span class="ico">↔</span><span class="lbl">좌우</span></button>
+        <button class="btn" id="symY" aria-pressed="false" aria-label="상하 대칭" title="상하 대칭 (Y)"><span class="ico">↕</span><span class="lbl">상하</span></button>
+      </div>
+
+      <!-- color group (mobile: bottom sheet) -->
+      <div class="group color-group sheetable" id="colorGroup" data-label="색">
+        <div class="sheet-head">팔레트 <button class="btn" data-close-sheet="colorGroup">닫기</button></div>
+
+        <div class="current-color">
+          <span class="swatch-lg" id="curSwatch" style="background-color:#ff5f8f"></span>
+          <span class="hex" id="curHex">#FF5F8F</span>
+        </div>
+
+        <div class="color-picker-wrap">
+          <input id="colorPicker" type="color" value="#ff5f8f" aria-label="컬러피커">
+          <button class="btn" id="addRecent" title="현재 색을 최근 색에 추가">＋ 최근 색</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="presets" id="presets" role="group" aria-label="프리셋 팔레트">
+          <button class="preset" data-preset="pico8" aria-pressed="true">PICO-8</button>
+          <button class="preset" data-preset="gameboy" aria-pressed="false">게임보이</button>
+          <button class="preset" data-preset="neon" aria-pressed="false">네온 사이버</button>
+          <button class="preset" data-preset="pastel" aria-pressed="false">파스텔</button>
+        </div>
+
+        <div class="swatches" id="swatches" role="group" aria-label="팔레트 색상"></div>
+
+        <div class="divider"></div>
+        <div class="hint">최근 사용 색</div>
+        <div class="recent" id="recentColors" aria-label="최근 사용 색상"></div>
+
+        <div class="divider"></div>
+        <div class="hint">템플릿 불러오기 (16×16)</div>
+        <div class="presets" id="templates" role="group" aria-label="도트 템플릿">
+          <button class="preset" data-template="spaceship">🚀 우주선</button>
+          <button class="preset" data-template="slime">🟢 슬라임</button>
+          <button class="preset" data-template="coin">🪙 코인</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== 가운데: 캔버스 ===== -->
+    <section class="canvas-area">
+      <div class="canvas-scroll" id="scroll">
+        <div class="canvas-stack" id="stack">
+          <canvas id="canvas" width="320" height="320" aria-label="픽셀 캔버스"></canvas>
+          <canvas id="overlay" width="320" height="320"></canvas>
+        </div>
+      </div>
+      <div class="hud" role="group" aria-label="확대·이동">
+        <button class="btn" id="zoomOut" aria-label="축소">－</button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button class="btn" id="zoomIn" aria-label="확대">＋</button>
+        <button class="btn" id="zoomFit" aria-label="화면 맞춤">맞춤</button>
+      </div>
+      <div class="hud-info" id="infoLabel">16 × 16 · 셀 20px</div>
+    </section>
+
+    <!-- ===== 오른쪽: 프레임 · 애니메이션 · 내보내기 ===== -->
+    <aside class="side right" id="sideRight">
+
+      <div class="group" data-label="프레임">
+        <div class="frames" id="framesList" role="group" aria-label="프레임 목록"></div>
+        <button class="btn" id="frameAdd" aria-label="프레임 추가" title="프레임 추가">＋<span class="lbl">추가</span></button>
+        <button class="btn" id="frameDup" aria-label="프레임 복제" title="프레임 복제">⧉<span class="lbl">복제</span></button>
+        <button class="btn" id="frameDel" aria-label="프레임 삭제" title="프레임 삭제">🗑<span class="lbl">삭제</span></button>
+      </div>
+
+      <div class="group" data-label="애니메이션">
+        <div class="anim-row">
+          <button class="btn primary" id="playBtn" aria-pressed="false" aria-label="애니메이션 재생">▶ <span class="lbl">재생</span></button>
+          <canvas id="preview" width="72" height="72" aria-label="애니메이션 미리보기"></canvas>
+        </div>
+        <div class="anim-row">
+          <div class="slider-wrap">
+            <input id="fpsRange" type="range" min="2" max="12" step="1" value="8" aria-label="초당 프레임">
+          </div>
+          <span class="fps-val" id="fpsVal">8 FPS</span>
+        </div>
+        <button class="btn" id="onion" aria-pressed="false" aria-label="어니언 스킨" title="이전 프레임을 반투명으로 겹쳐 보기">🧅 <span class="lbl">어니언 스킨</span></button>
+      </div>
+
+      <!-- export group (mobile: bottom sheet) -->
+      <div class="group sheetable" id="exportGroup" data-label="내보내기">
+        <div class="sheet-head">내보내기 <button class="btn" data-close-sheet="exportGroup">닫기</button></div>
+
+        <div class="field">
+          <label for="scaleSel">배율</label>
+          <select id="scaleSel" aria-label="내보내기 배율">
+            <option value="1">원본 (1x)</option>
+            <option value="8" selected>8x</option>
+            <option value="16">16x</option>
+          </select>
+        </div>
+        <button class="btn pink" id="dlPng">🖼️ PNG 다운로드</button>
+        <button class="btn" id="dlSheet">🎞️ 스프라이트시트 PNG</button>
+        <div class="divider"></div>
+        <button class="btn" id="saveJson">💾 프로젝트 JSON 저장</button>
+        <button class="btn" id="loadJson">📂 JSON 불러오기</button>
+        <input type="file" id="jsonInput" accept=".json,application/json" hidden>
+        <p class="hint">작업은 이 브라우저에 자동 저장됩니다. 다른 기기로 옮길 때는 JSON을 내려받아 불러오세요.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* 진단용: 콘솔 오류 수집 (검증 스크립트가 읽는다) */
+window.__ERRORS__ = [];
+window.addEventListener("error", (e) => { window.__ERRORS__.push(String((e && e.message) || e)); });
+window.addEventListener("unhandledrejection", (e) => { window.__ERRORS__.push("unhandledrejection: " + String((e && e.reason) || e)); });
+/* =========================================================
+   PIXEL ART STUDIO — 단일 파일 픽셀 아트 에디터
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- 팔레트 ---------- */
+const PALETTES = {
+  pico8: { name: "PICO-8", colors: [
+    "#000000","#1d2b53","#7e2553","#008751","#ab5236","#5f574f","#c2c3c7","#fff1e8",
+    "#ff004d","#ffa300","#ffec27","#00e436","#29adff","#83769c","#ff77a8","#ffccaa"] },
+  gameboy: { name: "게임보이", colors: [
+    "#0f380f","#306230","#8bac0f","#9bbc0f","#c7d97a","#e6f0b2","#1a1f0a","#0a1206",
+    "#2f5d27","#4f8a2d","#6aa32e","#a4c94a","#d7e88f","#f2f8cd","#3b2f10","#6b5a22"] },
+  neon: { name: "네온 사이버", colors: [
+    "#05010f","#12032a","#241056","#3d1a86","#ff2bd6","#ff5fd2","#00f0ff","#6df9ff",
+    "#7a00ff","#b06bff","#ffe600","#ff9f1c","#00ff9d","#0affc3","#ffffff","#9aa4c8"] },
+  pastel: { name: "파스텔", colors: [
+    "#4a4458","#7a718f","#ffd6e0","#ffb3c9","#ffe7ba","#ffd28a","#fff7b0","#e8f5a8",
+    "#d6ffd0","#a8e8b8","#c8f0ff","#9fd8f0","#d8d0ff","#b8a8f0","#ffffff","#f2eefa"] }
+};
+
+/* ---------- 도트 템플릿 (16×16) ---------- */
+const TEMPLATES = {
+  spaceship: { name: "우주선", palette: {
+      k: "#141428", b: "#d8ecff", s: "#7aa2c8", c: "#46e0ff", o: "#ffb02e", y: "#ffe66d" },
+    rows: [
+      ".......kk.......",
+      "......kbbk......",
+      "......kbbk......",
+      ".....kbccbk.....",
+      ".....kbccbk.....",
+      "....kbbccbbk....",
+      "....kbsccsbk....",
+      "...kbbbcbbbbk...",
+      "..kcbbbcbbbbck..",
+      "..kbbbbbbbbbbk..",
+      ".kbbssbbbbssbbk.",
+      ".kbbsskbbkssbbk.",
+      "..kkk.kkkk.kkk..",
+      "......kyyk......",
+      "......koook.....",
+      ".......oo......."] },
+  slime: { name: "슬라임", palette: {
+      k: "#10241f", g: "#4bd97b", h: "#b6f7c4", s: "#2b9e57", e: "#0d1a15" },
+    rows: [
+      "................",
+      "................",
+      ".....kkkkkk.....",
+      "...kkgggggkk....",
+      "..kggghhggggk...",
+      "..kgghhhhggggk..",
+      ".kggghhhhgggggk.",
+      ".kgggggggggggsk.",
+      ".kggkkggggkkggk.",
+      ".kggkkggggkkggk.",
+      ".kgggggggggggssk",
+      ".kggggkkkkgggssk",
+      ".kgssggggggssssk",
+      "..ksssssssssssk.",
+      "...kkkkkkkkkkk..",
+      "................"] },
+  coin: { name: "코인", palette: {
+      k: "#4a2a00", y: "#ffd23f", o: "#e0a020", w: "#fff6b0", d: "#c8871a" },
+    rows: [
+      ".....kkkkkk.....",
+      "...kkyyyyookk...",
+      "..kyyywwyyyokk..",
+      ".kyyywwwwyyyok..",
+      ".kyywwyyykwyok..",
+      "kyywwyyyykyyyok.",
+      "kyywkyyyyyyyyok.",
+      "kyywkyyyyyyyyok.",
+      "kyywkyyyyyyyyok.",
+      "kyywkyyyyyyyyok.",
+      "kyywwyyyykyyyok.",
+      ".kyywwyyykwyok..",
+      ".kyyywwwwyyyok..",
+      "..kyyywwyyyok...",
+      "...kkyyyyookk...",
+      ".....kkkkkk....."] }
+};
+
+/* ---------- 상태 ---------- */
+const blank = (w, h) => new Array(w * h).fill(null);
+const state = {
+  w: 16, h: 16,
+  frames: [blank(16, 16)],
+  frame: 0,
+  tool: "pencil",
+  color: "#ff5f8f",
+  recent: ["#ffffff", "#46e0ff", "#ff5f8f", "#ffd23f", "#4bd97b", "#a24bff"],
+  preset: "pico8",
+  symX: false, symY: false,
+  grid: true,
+  zoom: 1,
+  fps: 8,
+  onion: false,
+  playing: false,
+  scale: 8
+};
+
+const LS_KEY = "pixelartStudio.v1";
+const SIZES = [16, 32, 64];
+
+/* ---------- DOM ---------- */
+const cv = $("#canvas"), ctx = cv.getContext("2d");
+const ov = $("#overlay"), octx = ov.getContext("2d");
+const prev = $("#preview"), pctx = prev.getContext("2d");
+const scrollEl = $("#scroll");
+const framesList = $("#framesList");
+
+let cell = 20, fitCell = 20, dpr = 1;
+let undoStack = [], redoStack = [];
+let pendingSnap = null, drawing = false, lastCell = null, startCell = null;
+let panStart = null, strokeChanged = false;
+let playIdx = 0, rafId = null, playAcc = 0, playLast = 0;
+let saveTimer = null;
+
+/* =========================================================
+   유틸
+   ========================================================= */
+const inb = (x, y) => x >= 0 && y >= 0 && x < state.w && y < state.h;
+const idx = (x, y) => y * state.w + x;
+const shownFrame = () => state.playing ? playIdx : state.frame;
+const curFrameData = () => state.frames[state.frame];
+
+function symPoints(x, y) {
+  const pts = [{ x, y }];
+  if (state.symX) pts.push({ x: state.w - 1 - x, y });
+  if (state.symY) pts.push({ x, y: state.h - 1 - y });
+  if (state.symX && state.symY) pts.push({ x: state.w - 1 - x, y: state.h - 1 - y });
+  return pts;
+}
+function expand(list) {
+  if (!state.symX && !state.symY) return list;
+  const out = [];
+  for (const p of list) out.push(...symPoints(p.x, p.y));
+  return out;
+}
+function linePoints(a, b) {
+  const pts = [];
+  let x0 = a.x, y0 = a.y;
+  const x1 = b.x, y1 = b.y;
+  const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx - dy;
+  for (let guard = 0; guard < 4096; guard++) {
+    pts.push({ x: x0, y: y0 });
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 > -dy) { err -= dy; x0 += sx; }
+    if (e2 < dx) { err += dx; y0 += sy; }
+  }
+  return pts;
+}
+function rectPoints(a, b) {
+  const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x);
+  const y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+  const pts = [];
+  for (let x = x0; x <= x1; x++) { pts.push({ x, y: y0 }); pts.push({ x, y: y1 }); }
+  for (let y = y0; y <= y1; y++) { pts.push({ x: x0, y }); pts.push({ x: x1, y }); }
+  return pts;
+}
+
+/* =========================================================
+   렌더링
+   ========================================================= */
+function computeCell() {
+  const availW = Math.max(64, scrollEl.clientWidth - 28);
+  const availH = Math.max(64, scrollEl.clientHeight - 28);
+  let base = Math.floor(Math.min(availW / state.w, availH / state.h));
+  base = clamp(base, 3, 48);
+  fitCell = base;
+  return clamp(Math.round(base * state.zoom), 2, 96);
+}
+
+function paintFrame(g, frame, w, h, cs, alpha) {
+  if (alpha != null) g.globalAlpha = alpha;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const c = frame[row + x];
+      if (!c) continue;
+      g.fillStyle = c;
+      g.fillRect(x * cs, y * cs, cs, cs);
+    }
+  }
+  if (alpha != null) g.globalAlpha = 1;
+}
+
+function drawGrid(g, w, h, cs) {
+  if (cs < 5) return;
+  g.save();
+  g.lineWidth = 1;
+  g.strokeStyle = "rgba(160,200,255,.10)";
+  g.beginPath();
+  for (let x = 1; x < w; x++) { const px = Math.round(x * cs) + .5; g.moveTo(px, 0); g.lineTo(px, h * cs); }
+  for (let y = 1; y < h; y++) { const py = Math.round(y * cs) + .5; g.moveTo(0, py); g.lineTo(w * cs, py); }
+  g.stroke();
+  g.restore();
+}
+
+function drawSymGuides(g, w, h, cs) {
+  if (!state.symX && !state.symY) return;
+  g.save();
+  g.lineWidth = 1.5;
+  g.strokeStyle = "rgba(255,95,143,.45)";
+  g.setLineDash([5, 4]);
+  g.beginPath();
+  if (state.symX) { const x = Math.round((w / 2) * cs) + .5; g.moveTo(x, 0); g.lineTo(x, h * cs); }
+  if (state.symY) { const y = Math.round((h / 2) * cs) + .5; g.moveTo(0, y); g.lineTo(w * cs, y); }
+  g.stroke();
+  g.restore();
+}
+
+function render() {
+  const cs = computeCell();
+  cell = cs;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pw = state.w * cs, ph = state.h * cs;
+  const bw = Math.round(pw * dpr), bh = Math.round(ph * dpr);
+
+  if (cv.width !== bw || cv.height !== bh) {
+    cv.width = bw; cv.height = bh; ov.width = bw; ov.height = bh;
+  }
+  cv.style.width = pw + "px"; cv.style.height = ph + "px";
+  ov.style.width = pw + "px"; ov.style.height = ph + "px";
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, pw, ph);
+  octx.clearRect(0, 0, pw, ph);
+
+  const fi = shownFrame();
+  // 어니언 스킨: 직전 프레임을 반투명으로
+  if (state.onion && !state.playing && state.frames.length > 1) {
+    const p = (fi - 1 + state.frames.length) % state.frames.length;
+    paintFrame(ctx, state.frames[p], state.w, state.h, cs, 0.3);
+  }
+  paintFrame(ctx, state.frames[fi], state.w, state.h, cs, null);
+  if (state.grid) drawGrid(ctx, state.w, state.h, cs);
+  drawSymGuides(ctx, state.w, state.h, cs);
+
+  // 미리보기
+  drawPreview(fi);
+  $("#zoomLabel").textContent = Math.round((cs / Math.max(1, fitCell)) * 100) + "%";
+  $("#infoLabel").textContent = `${state.w} × ${state.h} · 셀 ${cs}px`;
+}
+
+function drawPreview(fi) {
+  const box = prev.clientWidth || 72;
+  const bw = Math.round(box * dpr), bh = Math.round(box * dpr);
+  if (prev.width !== bw) { prev.width = bw; prev.height = bh; }
+  pctx.setTransform(1, 0, 0, 1, 0, 0);
+  pctx.clearRect(0, 0, prev.width, prev.height);
+  const cs = Math.max(1, Math.floor(Math.min(bw / state.w, bh / state.h)));
+  const ox = Math.floor((bw - cs * state.w) / 2), oy = Math.floor((bh - cs * state.h) / 2);
+  pctx.save();
+  pctx.translate(ox, oy);
+  paintFrame(pctx, state.frames[fi], state.w, state.h, cs, null);
+  pctx.restore();
+}
+
+/* =========================================================
+   프레임 목록
+   ========================================================= */
+function frameThumb(frame, size) {
+  const c = document.createElement("canvas");
+  c.width = size; c.height = size;
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  const cs = Math.max(1, Math.floor(Math.min(size / state.w, size / state.h)));
+  const ox = Math.floor((size - cs * state.w) / 2), oy = Math.floor((size - cs * state.h) / 2);
+  g.save(); g.translate(ox, oy);
+  paintFrame(g, frame, state.w, state.h, cs, null);
+  g.restore();
+  return c;
+}
+
+function renderFrames() {
+  const thumb = 42;
+  framesList.innerHTML = "";
+  state.frames.forEach((f, i) => {
+    const b = document.createElement("button");
+    b.className = "frame-item";
+    b.dataset.i = String(i);
+    b.setAttribute("aria-label", `프레임 ${i + 1}`);
+    b.setAttribute("aria-current", i === state.frame ? "true" : "false");
+    b.appendChild(frameThumb(f, thumb));
+    const s = document.createElement("span");
+    s.textContent = String(i + 1);
+    b.appendChild(s);
+    b.addEventListener("click", () => {
+      stopPlay();
+      state.frame = i;
+      renderFrames();
+      render();
+    });
+    framesList.appendChild(b);
+  });
+}
+
+/* =========================================================
+   히스토리
+   ========================================================= */
+function snapshot() {
+  return { w: state.w, h: state.h, frames: state.frames.map(f => f.slice()), frame: state.frame };
+}
+function applySnap(s) {
+  state.w = s.w; state.h = s.h;
+  state.frames = s.frames.map(f => f.slice());
+  state.frame = clamp(s.frame, 0, state.frames.length - 1);
+  syncSizeButtons();
+  renderFrames(); render();
+}
+function beginEdit() { pendingSnap = snapshot(); strokeChanged = false; }
+function commitEdit() {
+  if (pendingSnap && strokeChanged) {
+    undoStack.push(pendingSnap);
+    if (undoStack.length > 30) undoStack.shift();
+    redoStack.length = 0;
+    scheduleSave();
+  }
+  pendingSnap = null;
+  updateUndoButtons();
+}
+function undo() {
+  if (!undoStack.length) return;
+  redoStack.push(snapshot());
+  if (redoStack.length > 30) redoStack.shift();
+  applySnap(undoStack.pop());
+  updateUndoButtons(); scheduleSave(); toast("실행 취소");
+}
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(snapshot());
+  if (undoStack.length > 30) undoStack.shift();
+  applySnap(redoStack.pop());
+  updateUndoButtons(); scheduleSave(); toast("다시 실행");
+}
+function updateUndoButtons() {
+  $("#undo").disabled = undoStack.length === 0;
+  $("#redo").disabled = redoStack.length === 0;
+}
+
+/* =========================================================
+   그리기
+   ========================================================= */
+function applyPoints(list, color) {
+  const f = curFrameData();
+  let ch = false;
+  for (const p of list) {
+    if (!inb(p.x, p.y)) continue;
+    const i = idx(p.x, p.y);
+    if (f[i] !== color) { f[i] = color; ch = true; }
+  }
+  if (ch) {
+    strokeChanged = true;
+    render();
+  }
+  return ch;
+}
+
+function floodFill(seed, color) {
+  const f = curFrameData(), w = state.w, h = state.h;
+  const orig = f[idx(seed.x, seed.y)];
+  if (orig === color) return false;
+  const seen = new Uint8Array(w * h);
+  const out = [];
+  const stack = [idx(seed.x, seed.y)];
+  seen[stack[0]] = 1;
+  while (stack.length) {
+    const i = stack.pop();
+    out.push(i);
+    const x = i % w, y = (i - x) / w;
+    if (x > 0) { const n = i - 1; if (!seen[n] && f[n] === orig) { seen[n] = 1; stack.push(n); } }
+    if (x < w - 1) { const n = i + 1; if (!seen[n] && f[n] === orig) { seen[n] = 1; stack.push(n); } }
+    if (y > 0) { const n = i - w; if (!seen[n] && f[n] === orig) { seen[n] = 1; stack.push(n); } }
+    if (y < h - 1) { const n = i + w; if (!seen[n] && f[n] === orig) { seen[n] = 1; stack.push(n); } }
+  }
+  let ch = false;
+  for (const i of out) {
+    const x = i % w, y = (i - x) / w;
+    for (const q of symPoints(x, y)) {
+      const qi = idx(q.x, q.y);
+      if (f[qi] !== color) { f[qi] = color; ch = true; }
+    }
+  }
+  return ch;
+}
+
+function cellAt(e) {
+  const r = ov.getBoundingClientRect();
+  const x = Math.floor(((e.clientX - r.left) / r.width) * state.w);
+  const y = Math.floor(((e.clientY - r.top) / r.height) * state.h);
+  return { x: clamp(x, 0, state.w - 1), y: clamp(y, 0, state.h - 1) };
+}
+
+function previewShape(a, b) {
+  octx.clearRect(0, 0, state.w * cell, state.h * cell);
+  const pts = expand(state.tool === "rect" ? rectPoints(a, b) : linePoints(a, b));
+  octx.globalAlpha = .85;
+  octx.fillStyle = state.color;
+  for (const p of pts) if (inb(p.x, p.y)) octx.fillRect(p.x * cell, p.y * cell, cell, cell);
+  octx.globalAlpha = 1;
+}
+
+ov.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  ov.setPointerCapture(e.pointerId);
+  const p = cellAt(e);
+
+  if (state.tool === "pan") {
+    panStart = { x: e.clientX, y: e.clientY, l: scrollEl.scrollLeft, t: scrollEl.scrollTop };
+    return;
+  }
+  if (state.playing) stopPlay();
+
+  if (state.tool === "eyedropper") {
+    const c = curFrameData()[idx(p.x, p.y)];
+    if (c) { setColor(c, true); toast("색을 가져왔어요 " + c.toUpperCase()); }
+    else toast("투명한 칸이에요");
+    return;
+  }
+  if (state.tool === "fill") {
+    beginEdit();
+    strokeChanged = floodFill(p, state.color);
+    if (strokeChanged) render();
+    commitEdit();
+    return;
+  }
+  beginEdit();
+  drawing = true;
+  startCell = p; lastCell = p;
+  if (state.tool === "pencil" || state.tool === "eraser") {
+    applyPoints(expand([p]), state.tool === "eraser" ? null : state.color);
+  } else {
+    previewShape(p, p);
+  }
+});
+
+ov.addEventListener("pointermove", (e) => {
+  if (panStart) {
+    scrollEl.scrollLeft = panStart.l - (e.clientX - panStart.x);
+    scrollEl.scrollTop = panStart.t - (e.clientY - panStart.y);
+    return;
+  }
+  if (!drawing) return;
+  const p = cellAt(e);
+  if (state.tool === "pencil" || state.tool === "eraser") {
+    if (!lastCell || lastCell.x !== p.x || lastCell.y !== p.y) {
+      const pts = expand(linePoints(lastCell || p, p));
+      applyPoints(pts, state.tool === "eraser" ? null : state.color);
+      lastCell = p;
+    }
+  } else if (state.tool === "line" || state.tool === "rect") {
+    previewShape(startCell, p);
+    lastCell = p;
+  }
+});
+
+function endStroke() {
+  if (panStart) { panStart = null; return; }
+  if (!drawing) return;
+  drawing = false;
+  if (state.tool === "line" || state.tool === "rect") {
+    const pts = expand(state.tool === "rect" ? rectPoints(startCell, lastCell) : linePoints(startCell, lastCell));
+    applyPoints(pts, state.color);
+    octx.clearRect(0, 0, state.w * cell, state.h * cell);
+  }
+  lastCell = null; startCell = null;
+  commitEdit();
+  renderFrames();
+}
+ov.addEventListener("pointerup", endStroke);
+ov.addEventListener("pointercancel", endStroke);
+ov.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && drawing) endStroke(); });
+
+/* =========================================================
+   색
+   ========================================================= */
+function setColor(hex, addRecent) {
+  state.color = hex.toLowerCase();
+  $("#curSwatch").style.backgroundColor = state.color;
+  $("#curHex").textContent = state.color.toUpperCase();
+  $("#colorPicker").value = state.color;
+  if (addRecent) pushRecent(state.color);
+  syncSwatchSelection();
+  scheduleSave();
+}
+function pushRecent(hex) {
+  const h = hex.toLowerCase();
+  state.recent = [h, ...state.recent.filter(c => c.toLowerCase() !== h)].slice(0, 12);
+  renderRecent();
+}
+function renderRecent() {
+  const box = $("#recentColors");
+  box.innerHTML = "";
+  state.recent.forEach(c => {
+    const b = document.createElement("button");
+    b.style.backgroundColor = c;
+    b.title = c.toUpperCase();
+    b.setAttribute("aria-label", "최근 색 " + c.toUpperCase());
+    b.addEventListener("click", () => setColor(c, false));
+    box.appendChild(b);
+  });
+}
+function renderSwatches() {
+  const box = $("#swatches");
+  box.innerHTML = "";
+  PALETTES[state.preset].colors.forEach(c => {
+    const b = document.createElement("button");
+    b.style.backgroundColor = c;
+    b.dataset.color = c.toLowerCase();
+    b.title = c.toUpperCase();
+    b.setAttribute("aria-label", "팔레트 색 " + c.toUpperCase());
+    b.addEventListener("click", () => setColor(c, true));
+    box.appendChild(b);
+  });
+  $$("#presets .preset").forEach(p => p.setAttribute("aria-pressed", p.dataset.preset === state.preset ? "true" : "false"));
+  syncSwatchSelection();
+}
+function syncSwatchSelection() {
+  $$("#swatches button").forEach(b => b.classList.toggle("sel", b.dataset.color === state.color));
+}
+
+/* =========================================================
+   프레임 조작
+   ========================================================= */
+function addFrame(copy) {
+  stopPlay();
+  beginEdit();
+  const base = copy ? state.frames[state.frame].slice() : blank(state.w, state.h);
+  state.frames.splice(state.frame + 1, 0, base);
+  state.frame = state.frame + 1;
+  strokeChanged = true;
+  renderFrames(); render();
+  commitEdit();
+  toast(copy ? "프레임을 복제했어요" : "프레임을 추가했어요");
+}
+function delFrame() {
+  if (state.frames.length <= 1) { toast("프레임이 하나뿐이라 지울 수 없어요"); return; }
+  stopPlay();
+  beginEdit();
+  state.frames.splice(state.frame, 1);
+  state.frame = clamp(state.frame, 0, state.frames.length - 1);
+  strokeChanged = true;
+  renderFrames(); render();
+  commitEdit();
+  toast("프레임을 삭제했어요");
+}
+
+/* =========================================================
+   애니메이션 재생
+   ========================================================= */
+function togglePlay() { state.playing ? stopPlay() : startPlay(); }
+function startPlay() {
+  if (state.frames.length < 2) toast("프레임을 2개 이상 만들면 애니메이션이 재생돼요");
+  state.playing = true;
+  playIdx = state.frame;
+  playLast = performance.now(); playAcc = 0;
+  const b = $("#playBtn");
+  b.textContent = "■ "; const s = document.createElement("span"); s.className = "lbl"; s.textContent = "정지"; b.appendChild(s);
+  b.setAttribute("aria-pressed", "true");
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(playTick);
+  render();
+}
+function stopPlay() {
+  if (!state.playing) return;
+  state.playing = false;
+  cancelAnimationFrame(rafId);
+  const b = $("#playBtn");
+  b.textContent = "▶ "; const s = document.createElement("span"); s.className = "lbl"; s.textContent = "재생"; b.appendChild(s);
+  b.setAttribute("aria-pressed", "false");
+  render();
+}
+function playTick(t) {
+  if (!state.playing) return;
+  const dt = t - playLast; playLast = t;
+  playAcc += dt;
+  const interval = 1000 / state.fps;
+  let changed = false;
+  while (playAcc >= interval) {
+    playAcc -= interval;
+    playIdx = (playIdx + 1) % state.frames.length;
+    changed = true;
+  }
+  if (changed) render();
+  rafId = requestAnimationFrame(playTick);
+}
+
+/* =========================================================
+   내보내기
+   ========================================================= */
+function frameToCanvas(i, scale) {
+  const c = document.createElement("canvas");
+  c.width = state.w * scale; c.height = state.h * scale;
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  paintFrame(g, state.frames[i], state.w, state.h, scale, null);
+  return c;
+}
+function sheetToCanvas(scale, gap) {
+  const n = state.frames.length;
+  const g2 = gap || 0;
+  const c = document.createElement("canvas");
+  c.width = state.w * scale * n + g2 * (n - 1);
+  c.height = state.h * scale;
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  state.frames.forEach((f, i) => {
+    g.save();
+    g.translate(i * (state.w * scale + g2), 0);
+    paintFrame(g, f, state.w, state.h, scale, null);
+    g.restore();
+  });
+  return c;
+}
+function downloadCanvas(c, name) {
+  return new Promise((res) => {
+    c.toBlob((blob) => {
+      const a = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      res(name);
+    }, "image/png");
+  });
+}
+function downloadText(text, name, type) {
+  const blob = new Blob([text], { type: type || "application/json" });
+  const a = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+/* =========================================================
+   저장 / 불러오기
+   ========================================================= */
+function serialize() {
+  return JSON.stringify({
+    app: "pixel-art-studio", v: 1,
+    w: state.w, h: state.h, fps: state.fps, frame: state.frame,
+    frames: state.frames,
+    color: state.color, recent: state.recent, preset: state.preset,
+    grid: state.grid, symX: state.symX, symY: state.symY, onion: state.onion,
+    savedAt: new Date().toISOString()
+  });
+}
+function scheduleSave() {
+  $("#saveStatus").textContent = "저장 중…";
+  $("#saveStatus").classList.remove("on");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(LS_KEY, serialize());
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      $("#saveStatus").textContent = `자동 저장됨 ${hh}:${mm}`;
+      $("#saveStatus").classList.add("on");
+    } catch (err) {
+      $("#saveStatus").textContent = "저장 실패";
+    }
+  }, 350);
+}
+function loadProject(obj) {
+  if (!obj || !Array.isArray(obj.frames) || !obj.frames.length) throw new Error("형식이 올바르지 않아요");
+  const w = SIZES.includes(obj.w) ? obj.w : 16;
+  const h = SIZES.includes(obj.h) ? obj.h : w;
+  state.w = w; state.h = h;
+  state.frames = obj.frames.map(f => {
+    const a = blank(w, h);
+    for (let i = 0; i < Math.min(f.length, a.length); i++) {
+      const c = f[i];
+      a[i] = (typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c)) ? c.toLowerCase() : null;
+    }
+    return a;
+  });
+  state.frame = clamp(obj.frame || 0, 0, state.frames.length - 1);
+  state.fps = clamp(obj.fps || 8, 2, 12);
+  if (typeof obj.color === "string") state.color = obj.color;
+  if (Array.isArray(obj.recent)) state.recent = obj.recent.slice(0, 12);
+  if (PALETTES[obj.preset]) state.preset = obj.preset;
+  state.grid = obj.grid !== false;
+  state.symX = !!obj.symX; state.symY = !!obj.symY;
+  state.onion = !!obj.onion;
+  undoStack = []; redoStack = [];
+  syncAll();
+}
+
+/* =========================================================
+   캔버스 크기 / 새 프로젝트
+   ========================================================= */
+function syncSizeButtons() {
+  $$(".size-btn").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.size) === state.w ? "true" : "false"));
+}
+function resizeProject(n) {
+  if (n === state.w && n === state.h) return;
+  beginEdit();
+  const oldW = state.w, oldH = state.h, old = state.frames;
+  state.w = n; state.h = n;
+  state.frames = old.map(f => {
+    const a = blank(n, n);
+    const cw = Math.min(n, oldW), ch = Math.min(n, oldH);
+    const ox = Math.floor((n - cw) / 2), oy = Math.floor((n - ch) / 2);
+    for (let y = 0; y < ch; y++) {
+      for (let x = 0; x < cw; x++) {
+        a[(oy + y) * n + (ox + x)] = f[y * oldW + x];
+      }
+    }
+    return a;
+  });
+  strokeChanged = true;
+  commitEdit();
+  syncSizeButtons(); renderFrames(); render(); scheduleSave();
+  toast(`${n}×${n} 캔버스로 바꿨어요`);
+}
+function clearEverything(ask) {
+  if (ask && !confirm("모든 프레임을 지우고 새로 시작할까요? 자동 저장된 작업도 사라집니다.")) return;
+  stopPlay();
+  state.frames = [blank(state.w, state.h)];
+  state.frame = 0;
+  undoStack = []; redoStack = [];
+  updateUndoButtons(); renderFrames(); render(); scheduleSave();
+  toast("새 캔버스를 열었어요");
+}
+function clearFrame() {
+  beginEdit();
+  const f = curFrameData();
+  let ch = false;
+  for (let i = 0; i < f.length; i++) if (f[i]) { f[i] = null; ch = true; }
+  strokeChanged = ch;
+  if (ch) { render(); renderFrames(); }
+  commitEdit();
+  if (ch) toast("이 프레임을 비웠어요");
+}
+
+/* =========================================================
+   템플릿
+   ========================================================= */
+function loadTemplate(key) {
+  const t = TEMPLATES[key];
+  if (!t) return;
+  stopPlay();
+  beginEdit();
+  const oldW = state.w, oldH = state.h;
+  // 템플릿은 16×16 — 캔버스가 다르면 16으로 맞춘다
+  if (oldW !== 16 || oldH !== 16) {
+    const old = state.frames;
+    state.w = 16; state.h = 16;
+    state.frames = old.map(f => {
+      const a = blank(16, 16);
+      const cw = Math.min(16, oldW), ch = Math.min(16, oldH);
+      const ox = Math.floor((16 - cw) / 2), oy = Math.floor((16 - ch) / 2);
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) a[(oy + y) * 16 + (ox + x)] = f[y * oldW + x];
+      return a;
+    });
+    syncSizeButtons();
+  }
+  const f = curFrameData();
+  f.fill(null);
+  const ox = Math.floor((state.w - 16) / 2), oy = Math.floor((state.h - 16) / 2);
+  t.rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (ch === "." || !t.palette[ch]) continue;
+      const tx = ox + x, ty = oy + y;
+      if (inb(tx, ty)) f[idx(tx, ty)] = t.palette[ch];
+    }
+  });
+  strokeChanged = true;
+  renderFrames(); render();
+  commitEdit();
+  scheduleSave();
+  toast(`${t.name} 템플릿을 현재 프레임에 불러왔어요`);
+  closeSheets();
+}
+
+/* =========================================================
+   시트 / 토스트
+   ========================================================= */
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("on"), 1800);
+}
+function openSheet(id) {
+  closeSheets();
+  $("#" + id).classList.add("open");
+  $("#backdrop").classList.add("on");
+}
+function closeSheets() {
+  $$(".sheetable.open").forEach(el => el.classList.remove("open"));
+  $("#backdrop").classList.remove("on");
+}
+
+/* =========================================================
+   전체 동기화
+   ========================================================= */
+function syncAll() {
+  syncSizeButtons();
+  renderSwatches();
+  renderRecent();
+  setColor(state.color, false);
+  renderFrames();
+  render();
+  $("#fpsRange").value = String(state.fps);
+  $("#fpsVal").textContent = state.fps + " FPS";
+  $("#scaleSel").value = String(state.scale);
+  setPressed($("#gridToggle"), state.grid);
+  setPressed($("#symX"), state.symX);
+  setPressed($("#symY"), state.symY);
+  setPressed($("#onion"), state.onion);
+  $$(".tool").forEach(b => setPressed(b, b.dataset.tool === state.tool));
+  updateUndoButtons();
+}
+function setPressed(el, on) { if (el) el.setAttribute("aria-pressed", on ? "true" : "false"); }
+
+/* =========================================================
+   이벤트 바인딩
+   ========================================================= */
+// 도구
+$$(".tool").forEach(b => b.addEventListener("click", () => {
+  state.tool = b.dataset.tool;
+  $$(".tool").forEach(x => setPressed(x, x === b));
+  if (state.tool !== "line" && state.tool !== "rect") octx.clearRect(0, 0, ov.width, ov.height);
+}));
+
+// 실행 취소 / 다시 실행
+$("#undo").addEventListener("click", undo);
+$("#redo").addEventListener("click", redo);
+
+// 격자 / 비우기
+$("#gridToggle").addEventListener("click", () => {
+  state.grid = !state.grid;
+  setPressed($("#gridToggle"), state.grid);
+  render(); scheduleSave();
+});
+$("#clearFrame").addEventListener("click", clearFrame);
+
+// 대칭
+$("#symX").addEventListener("click", () => { state.symX = !state.symX; setPressed($("#symX"), state.symX); render(); scheduleSave(); });
+$("#symY").addEventListener("click", () => { state.symY = !state.symY; setPressed($("#symY"), state.symY); render(); scheduleSave(); });
+
+// 크기
+$$(".size-btn").forEach(b => b.addEventListener("click", () => {
+  const n = Number(b.dataset.size);
+  if (n === state.w) return;
+  resizeProject(n);
+}));
+$("#clearAll").addEventListener("click", () => clearEverything(true));
+
+// 색
+$("#colorPicker").addEventListener("input", (e) => setColor(e.target.value, false));
+$("#colorPicker").addEventListener("change", (e) => setColor(e.target.value, true));
+$("#addRecent").addEventListener("click", () => { pushRecent(state.color); toast("최근 색에 추가했어요"); });
+$("#curSwatch").addEventListener("click", () => {
+  if (window.matchMedia("(max-width:1000px)").matches) openSheet("colorGroup");
+});
+$$("#presets .preset").forEach(p => p.addEventListener("click", () => {
+  state.preset = p.dataset.preset;
+  renderSwatches(); scheduleSave();
+}));
+$$("#templates .preset").forEach(p => p.addEventListener("click", () => loadTemplate(p.dataset.template)));
+
+// 프레임
+$("#frameAdd").addEventListener("click", () => addFrame(false));
+$("#frameDup").addEventListener("click", () => addFrame(true));
+$("#frameDel").addEventListener("click", delFrame);
+
+// 애니메이션
+$("#playBtn").addEventListener("click", togglePlay);
+$("#fpsRange").addEventListener("input", (e) => {
+  state.fps = clamp(Number(e.target.value), 2, 12);
+  $("#fpsVal").textContent = state.fps + " FPS";
+  scheduleSave();
+});
+$("#onion").addEventListener("click", () => {
+  state.onion = !state.onion;
+  setPressed($("#onion"), state.onion);
+  render(); scheduleSave();
+});
+
+// 확대 / 이동
+$("#zoomIn").addEventListener("click", () => { state.zoom = clamp(+(state.zoom * 1.5).toFixed(2), 1, 6); render(); });
+$("#zoomOut").addEventListener("click", () => { state.zoom = clamp(+(state.zoom / 1.5).toFixed(2), 1, 6); render(); });
+$("#zoomFit").addEventListener("click", () => { state.zoom = 1; render(); });
+scrollEl.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  state.zoom = clamp(+(state.zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2)).toFixed(2), 1, 6);
+  render();
+}, { passive: false });
+
+// 내보내기
+$("#scaleSel").addEventListener("change", (e) => { state.scale = Number(e.target.value); scheduleSave(); });
+$("#dlPng").addEventListener("click", async () => {
+  const s = state.scale;
+  const name = `pixel-art_${state.w}x${state.h}_frame${state.frame + 1}_${s}x.png`;
+  await downloadCanvas(frameToCanvas(state.frame, s), name);
+  toast("PNG 저장: " + name);
+});
+$("#dlSheet").addEventListener("click", async () => {
+  const s = state.scale;
+  const name = `pixel-art_${state.w}x${state.h}_sheet_${state.frames.length}f_${s}x.png`;
+  await downloadCanvas(sheetToCanvas(s, 0), name);
+  toast("스프라이트시트 저장: " + name);
+});
+$("#saveJson").addEventListener("click", () => {
+  const name = `pixel-art-studio_${state.w}x${state.h}_${state.frames.length}f.json`;
+  downloadText(serialize(), name);
+  toast("프로젝트 JSON을 저장했어요");
+});
+$("#loadJson").addEventListener("click", () => $("#jsonInput").click());
+$("#jsonInput").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      loadProject(JSON.parse(String(reader.result)));
+      scheduleSave();
+      toast("프로젝트를 불러왔어요");
+      closeSheets();
+    } catch (err) { toast("불러오지 못했어요: " + err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+// 시트
+$("#openExport").addEventListener("click", () => openSheet("exportGroup"));
+$("#backdrop").addEventListener("click", closeSheets);
+$$("[data-close-sheet]").forEach(b => b.addEventListener("click", closeSheets));
+
+// 키보드
+window.addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === "y") { e.preventDefault(); redo(); return; }
+  if (e.ctrlKey || e.metaKey) return;
+  const map = { b: "pencil", e: "eraser", f: "fill", i: "eyedropper", l: "line", r: "rect", h: "pan" };
+  if (map[k]) { state.tool = map[k]; $$(".tool").forEach(x => setPressed(x, x.dataset.tool === state.tool)); return; }
+  if (k === "g") { $("#gridToggle").click(); return; }
+  if (k === "x") { $("#symX").click(); return; }
+  if (k === "y") { $("#symY").click(); return; }
+  if (k === " ") { e.preventDefault(); togglePlay(); return; }
+  if (k === "arrowright") { stopPlay(); state.frame = (state.frame + 1) % state.frames.length; renderFrames(); render(); return; }
+  if (k === "arrowleft") { stopPlay(); state.frame = (state.frame - 1 + state.frames.length) % state.frames.length; renderFrames(); render(); return; }
+});
+
+// 리사이즈
+let rzT = null;
+window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(render, 120); });
+window.addEventListener("orientationchange", () => setTimeout(render, 220));
+
+/* =========================================================
+   시작
+   ========================================================= */
+function boot() {
+  let restored = false;
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      loadProject(JSON.parse(raw));
+      restored = true;
+    }
+  } catch (err) { /* 무시하고 새 프로젝트 */ }
+  if (!restored) syncAll();
+  updateUndoButtons();
+  renderFrames(); render();
+  setTimeout(() => { renderFrames(); render(); }, 60);
+  $("#saveStatus").textContent = restored ? "이전 작업을 불러왔어요" : "자동 저장 켜짐";
+  $("#saveStatus").classList.toggle("on", restored);
+  window.__PIXEL_STUDIO__ = { state, undoStack, redoStack };
+  console.log("[PIXEL ART STUDIO] ready · " + state.w + "x" + state.h + " · frames " + state.frames.length);
+}
+boot();
+</script>
+</body>
+</html>
