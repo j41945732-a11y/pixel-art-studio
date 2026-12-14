@@ -278,7 +278,7 @@ select{
   .group::before{display:none}
   .group + .group{border-left:1px solid var(--line);padding-left:8px}
   .lbl{display:none}
-  .tool{flex:0 0 auto;padding:8px 9px}
+  .tool{flex:0 0 auto;padding:8px 6px}
   .ico{font-size:15px}
 
   .topbar{padding:6px 10px;gap:6px}
@@ -1213,10 +1213,11 @@ function resizeProject(n) {
   state.frames = old.map(f => {
     const a = blank(n, n);
     const cw = Math.min(n, oldW), ch = Math.min(n, oldH);
-    const ox = Math.floor((n - cw) / 2), oy = Math.floor((n - ch) / 2);
+    const dx = Math.floor((n - cw) / 2), dy = Math.floor((n - ch) / 2);
+    const sx = Math.floor((oldW - cw) / 2), sy = Math.floor((oldH - ch) / 2);
     for (let y = 0; y < ch; y++) {
       for (let x = 0; x < cw; x++) {
-        a[(oy + y) * n + (ox + x)] = f[y * oldW + x];
+        a[(dy + y) * n + (dx + x)] = f[(sy + y) * oldW + (sx + x)];
       }
     }
     return a;
@@ -1262,8 +1263,9 @@ function loadTemplate(key) {
     state.frames = old.map(f => {
       const a = blank(16, 16);
       const cw = Math.min(16, oldW), ch = Math.min(16, oldH);
-      const ox = Math.floor((16 - cw) / 2), oy = Math.floor((16 - ch) / 2);
-      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) a[(oy + y) * 16 + (ox + x)] = f[y * oldW + x];
+      const dx = Math.floor((16 - cw) / 2), dy = Math.floor((16 - ch) / 2);
+      const sx = Math.floor((oldW - cw) / 2), sy = Math.floor((oldH - ch) / 2);
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) a[(dy + y) * 16 + (dx + x)] = f[(sy + y) * oldW + (sx + x)];
       return a;
     });
     syncSizeButtons();
