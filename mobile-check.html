@@ -16,7 +16,11 @@
 <body>
 <div class="wrap">
   <div class="cap">PIXEL ART STUDIO · 390 × 844</div>
-  <div class="frame"><iframe id="f" src="./index.html" title="픽셀 아트 스튜디오 모바일 화면"></iframe></div>
+  <div class="frame"><iframe id="f" title="픽셀 아트 스튜디오 모바일 화면"></iframe></div>
 </div>
+<script>
+  var t = new URLSearchParams(location.search).get("t") || "";
+  document.getElementById("f").src = "./index.html" + (t ? "?t=" + encodeURIComponent(t) : "");
+</script>
 </body>
 </html>
