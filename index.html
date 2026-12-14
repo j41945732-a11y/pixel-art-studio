@@ -187,10 +187,10 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
 }
 
 /* frames */
-.frames{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.frames{display:flex;gap:6px;flex-wrap:wrap;width:100%;align-items:flex-start}
 .frame-item{
   position:relative;border:1px solid var(--line);background:#0d121b;border-radius:7px;
-  padding:3px;display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;
+  padding:3px;display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;flex:0 0 auto;
 }
 .frame-item canvas{image-rendering:pixelated;border-radius:3px;background:#0a0e15;display:block}
 .frame-item span{font-size:9.5px;color:var(--dim2);font-variant-numeric:tabular-nums}
@@ -263,7 +263,10 @@ select{
     scrollbar-width:none;-ms-overflow-style:none;
   }
   .side::-webkit-scrollbar{display:none;width:0;height:0}
-  .side.left{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .side.left{
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    flex-wrap:wrap;row-gap:6px;overflow-x:hidden;
+  }
   .side.right{
     border-top:1px solid var(--line);
     padding-bottom:calc(6px + env(safe-area-inset-bottom));
@@ -689,7 +692,7 @@ function paintFrame(g, frame, w, h, cs, alpha) {
 }
 
 function drawGrid(g, w, h, cs) {
-  if (cs < 5) return;
+  if (cs < 6) return;
   g.save();
   g.lineWidth = 1;
   g.strokeStyle = "rgba(160,200,255,.10)";
@@ -1063,6 +1066,7 @@ function startPlay() {
   const b = $("#playBtn");
   b.textContent = "■ "; const s = document.createElement("span"); s.className = "lbl"; s.textContent = "정지"; b.appendChild(s);
   b.setAttribute("aria-pressed", "true");
+  b.setAttribute("aria-label", "애니메이션 정지");
   cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(playTick);
   render();
@@ -1074,6 +1078,7 @@ function stopPlay() {
   const b = $("#playBtn");
   b.textContent = "▶ "; const s = document.createElement("span"); s.className = "lbl"; s.textContent = "재생"; b.appendChild(s);
   b.setAttribute("aria-pressed", "false");
+  b.setAttribute("aria-label", "애니메이션 재생");
   render();
 }
 function playTick(t) {
