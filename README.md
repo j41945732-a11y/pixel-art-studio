@@ -18,3 +18,10 @@
 
 ## 단축키
 `B` 연필 · `E` 지우개 · `F` 채우기 · `I` 스포이드 · `L` 직선 · `R` 사각형 · `H` 이동 · `G` 격자 · `X`/`Y` 대칭 · `Space` 재생 · `←/→` 프레임
+
+## 스크린샷
+| 데스크톱 | 모바일 390×844 (그리기) | 모바일 (애니메이션 재생) |
+|---|---|---|
+| ![desktop](shots/desktop.png) | ![mobile](shots/mobile-canvas.png) | ![anim](shots/mobile-anim.png) |
+
+템플릿: ![coin](shots/template-coin.png) ![slime](shots/template-slime.png)
