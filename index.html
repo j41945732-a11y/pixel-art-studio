@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0c12">
 <title>도트 픽셀 아트 스튜디오 · PIXEL ART STUDIO</title>
-<meta name="description" content="도트 캐릭터·아이콘·스프라이트를 그리고 PNG·스프라이트시트로 바로 내보내는 픽셀 아트 스튜디오">
+<meta name="description" content="도트 캐릭터·아이콘·스프라이트를 그리고 PNG·스프라이트시트로 바로 내보내는 무료 픽셀 아트 스튜디오. 브라우저에서 바로 도트를 찍고 애니메이션까지.">
+<meta name="keywords" content="픽셀 아트, 도트, 도트 찍기, 스프라이트, 픽셀 캐릭터, 아이콘 그리기, 스프라이트시트, 애니메이션, PNG 내보내기, 픽셀 아트 스튜디오, PIXEL ART STUDIO">
+<link rel="canonical" href="https://j41945732-a11y.github.io/pixel-art-studio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GSEOG LAB">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="도트 픽셀 아트 스튜디오 · PIXEL ART STUDIO">
+<meta property="og:description" content="도트 캐릭터·아이콘·스프라이트를 그리고 PNG·스프라이트시트로 내보내는 무료 픽셀 아트 스튜디오.">
+<meta property="og:url" content="https://j41945732-a11y.github.io/pixel-art-studio/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="도트 픽셀 아트 스튜디오 · PIXEL ART STUDIO">
+<meta name="twitter:description" content="도트 캐릭터·아이콘·스프라이트를 그리고 PNG·스프라이트시트로 내보내는 무료 픽셀 아트 스튜디오.">
 <style>
 :root{
   --bg:#080a10; --panel:#111621; --panel2:#171e2b; --panel3:#1e2736;
@@ -31,7 +42,7 @@ button{cursor:pointer}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 
 /* ---------- app shell ---------- */
-.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 
 .topbar{
   display:flex;align-items:center;gap:10px;padding:8px 12px;
@@ -269,7 +280,7 @@ select{
   }
   .side.right{
     border-top:1px solid var(--line);
-    padding-bottom:calc(6px + env(safe-area-inset-bottom));
+    padding-bottom:6px;
     flex-wrap:wrap;row-gap:7px;overflow-x:hidden;
   }
   .side::-webkit-scrollbar{height:0}
@@ -329,6 +340,33 @@ select{
   .canvas-scroll{padding:8px}
   .hud{right:8px;bottom:8px}
   .hud-info{left:8px;bottom:8px;font-size:10px}
+}
+
+/* ---------- site footer · 허브 링크 + 하단 수익화 슬롯 ---------- */
+.site-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+  background:rgba(11,15,23,.92);border-top:1px solid var(--line);font-size:11px;
+}
+.hub-link{
+  display:inline-flex;align-items:center;min-height:32px;padding:5px 12px;border-radius:999px;
+  background:var(--panel2);border:1px solid var(--line2);color:var(--ink);
+  font-size:11.5px;font-weight:700;text-decoration:none;white-space:nowrap;
+  transition:border-color .15s,color .15s;
+}
+.hub-link:hover,.hub-link:focus-visible{border-color:var(--accent);color:var(--accent)}
+.ad-slot{
+  display:flex;align-items:center;justify-content:center;gap:5px;flex:1 1 160px;max-width:380px;
+  min-height:32px;padding:4px 10px;border:1px dashed var(--line2);border-radius:9px;
+  background:var(--panel);color:var(--dim);font-size:10.5px;
+}
+.ad-tag{
+  font-size:8px;font-weight:800;letter-spacing:.08em;line-height:1;
+  padding:2px 4px;border-radius:4px;background:rgba(70,224,255,.14);color:var(--accent);
+}
+@media (max-width:1000px){
+  .site-foot{justify-content:center;gap:6px}
+  .ad-slot{flex:1 1 auto;min-width:0}
 }
 @media (max-width:420px){
   .brand{font-size:11px}
@@ -488,6 +526,13 @@ select{
       </div>
     </aside>
   </div>
+
+  <footer class="site-foot" aria-label="사이트 안내">
+    <a class="hub-link" href="https://j41945732-a11y.github.io/">← 전체 앱·게임 허브</a>
+    <aside class="ad-slot" data-ad-slot="bottom" aria-label="광고·제휴 자리">
+      <span class="ad-tag">AD</span><span class="ad-copy">광고 · 제휴</span>
+    </aside>
+  </footer>
 </div>
 
 <div class="backdrop" id="backdrop"></div>
